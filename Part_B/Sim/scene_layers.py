@@ -1,47 +1,11 @@
 """Three visual layers for Part B: a 3D world, attached labels, flat models.
 
 This small ManimL adapter keeps renderer details out of the lesson scenes.
-The native-fill workaround below is temporary; it changes no engine files.
 """
-
-from functools import wraps
 
 import numpy as np
 from manim import DEGREES, DOWN, Scene, Tex, ThreeDScene, UP, VGroup, VMobject
-from maniml.rendering.shader_wrapper import VShaderWrapper
 from style import INK, SCALE_TICK
-
-
-def _repair_native_flat_fill():
-    """Prevent the preceding 3D fill from clipping flat text and diagrams.
-
-    ManimL's native fill compositor reads a shared scratch depth texture even
-    when depth testing is off. A preceding 3D fill leaves that texture empty
-    outside its own shape, so flat text gets clipped to the floor. Give each
-    non-depth fill a valid depth everywhere before the compositor reads it.
-    Browser rendering uses a separate renderer and is unaffected.
-    """
-    original = VShaderWrapper.render_fill
-    if getattr(original, '_market_flat_fill', False):
-        return  # Importing or hot-reloading the scene must not stack wrappers.
-
-    @wraps(original)
-    def render_fill(wrapper):
-        previous_fbo = wrapper.ctx.fbo
-        if not wrapper.depth_test and previous_fbo is not None:
-            try:
-                wrapper.fill_canvas[2].clear(0.5)
-            finally:
-                # Clearing the scratch framebuffer may bind it. The original
-                # renderer must still see the scene framebuffer as its target.
-                previous_fbo.use()
-        return original(wrapper)
-
-    render_fill._market_flat_fill = True
-    VShaderWrapper.render_fill = render_fill
-
-
-_repair_native_flat_fill()
 
 
 def fixed(mob):
