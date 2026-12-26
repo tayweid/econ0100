@@ -1690,6 +1690,7 @@ class B4(ThreeDScene):
         plaza_gap_number.tracker = gap_count
         for label in [plaza_shortage, plaza_excess, plaza_gap_number]:
             label.face_mat = np.eye(3)
+            label.deactivate_depth_test()  # readable over the bars while the camera moves
             label.add_updater(face_camera)
             label.update()
         plaza_quantities = VGroup(buyer_quantity, seller_quantity, waiting_gap,
@@ -2710,6 +2711,7 @@ class B4(ThreeDScene):
             floor_gain_bracket, floor_gain_label, floor_people,
             Tex('Quantity: 1,000 lb', color=CAPTION).scale(0.52).move_to([0, -3.02, 0]))
         fixed(floor_detail)
+        Group(*floor_people[1::2]).apply_depth_test()  # or a ball's far side shows through
         floor_legal_detail.add(VMobject(color=GOV, stroke_width=3).set_points_as_corners([
             [-3.13, DETAIL_BASE + 8 * DETAIL_SCALE - 0.13, 0], [-3.05, DETAIL_BASE + 8 * DETAIL_SCALE, 0],
             [-2.97, DETAIL_BASE + 8 * DETAIL_SCALE - 0.13, 0]]))
@@ -2821,6 +2823,7 @@ class B4(ThreeDScene):
             ceiling_gain_bracket, ceiling_gain_label, ceiling_people,
             Tex('Quantity: 1,000 lb', color=CAPTION).scale(0.52).move_to([0, -3.02, 0]))
         fixed(ceiling_detail)
+        Group(*ceiling_people[1::2]).apply_depth_test()  # or a ball's far side shows through
         self.play(FadeIn(ceiling_detail), FadeIn(ceiling_reason), run_time=0.65)
         self.pause('4.c')
 
