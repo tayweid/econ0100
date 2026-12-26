@@ -59,7 +59,7 @@ config.background_color = 'white'
 import re as _gs_re
 import copy as _gs_copy
 import numpy as np
-from manimstudio.mobject.functions import ParametricCurve   # not star-exported
+from manimcanvas.mobject.functions import ParametricCurve   # not star-exported
 
 config.pixel_height = 1080
 config.pixel_width = 2160
